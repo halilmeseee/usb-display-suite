@@ -67,6 +67,7 @@ namespace UsbDisplay
 
         protected override void OnPaint(PaintEventArgs e)
         {
+            if (!Ui.CanPaint(this)) return;
             var p = ThemeManager.Current;
             var g = e.Graphics;
             g.SmoothingMode = SmoothingMode.AntiAlias;
@@ -97,6 +98,7 @@ namespace UsbDisplay
 
         protected override void OnPaint(PaintEventArgs e)
         {
+            if (!Ui.CanPaint(this)) return;
             var p = ThemeManager.Current;
             var g = e.Graphics;
             g.SmoothingMode = SmoothingMode.AntiAlias;
@@ -143,6 +145,7 @@ namespace UsbDisplay
 
         protected override void OnPaint(PaintEventArgs e)
         {
+            if (!Ui.CanPaint(this)) return;
             var p = ThemeManager.Current;
             var g = e.Graphics;
             g.SmoothingMode = SmoothingMode.AntiAlias;
@@ -193,7 +196,7 @@ namespace UsbDisplay
 
         protected override void OnDrawItem(DrawItemEventArgs e)
         {
-            if (e.Index < 0) return;
+            if (e.Index < 0 || e.Bounds.Width <= 2 || e.Bounds.Height <= 2) return;
             var p = ThemeManager.Current;
             bool selected = (e.State & DrawItemState.Selected) != 0 && (e.State & DrawItemState.ComboBoxEdit) == 0;
             using (var b = new SolidBrush(selected ? p.CardBorder : p.Input))
@@ -223,7 +226,10 @@ namespace UsbDisplay
         {
             var p = ThemeManager.Current;
             var g = e.Graphics;
-            using (var back = new SolidBrush(Parent != null ? Parent.BackColor : p.Back)) g.FillRectangle(back, ClientRectangle);
+            // Window colour first, so the area outside the rounded corners is not left black (the
+            // parent layout panel is transparent: its BackColor has alpha 0 and paints nothing).
+            g.Clear(Ui.OpaqueBack(this));
+            if (!Ui.CanPaint(this)) return;
             g.SmoothingMode = SmoothingMode.AntiAlias;
             var r = new RectangleF(0.5f, 0.5f, Width - 1.5f, Height - 1.5f);
             using (var path = ThemeManager.Rounded(r, Font.Height * 0.7f))

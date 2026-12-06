@@ -172,6 +172,25 @@ namespace UsbDisplay
         public static float FontScale = 1f;
         public static float DesignDpi = 96f;
 
+        // GDI+ throws "Parameter is not valid" (ArgumentException) for zero-size paths, brushes and
+        // bitmaps: skip painting while a control is (nearly) empty or its window is minimized
+        // (e.g. moved to the tablet screen and minimized, or mid-resize).
+        public static bool CanPaint(Control c)
+        {
+            if (c.ClientSize.Width <= 2 || c.ClientSize.Height <= 2) return false;
+            var f = c.FindForm();
+            return f == null || f.WindowState != FormWindowState.Minimized;
+        }
+
+        // The colour actually behind a control: the first opaque ancestor background (layout
+        // panels are transparent), else the window colour of the theme.
+        public static Color OpaqueBack(Control c)
+        {
+            for (var x = c.Parent; x != null; x = x.Parent)
+                if (x.BackColor.A == 255) return x.BackColor;
+            return ThemeManager.Current.Back;
+        }
+
         public static Font Font(float size, FontStyle style)
         {
             return new Font(FontName, size * FontScale, style);

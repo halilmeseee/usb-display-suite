@@ -279,7 +279,9 @@ namespace UsbDisplay
 
         void FitHeight()
         {
-            if (root == null || !IsHandleCreated) return;
+            // Minimized, or 0-size mid-resize / DPI move: nothing to measure (and GDI+ would throw).
+            if (root == null || !IsHandleCreated || WindowState == FormWindowState.Minimized
+                || ClientSize.Width <= 2 || ClientSize.Height <= 2) return;
             int h = root.GetPreferredSize(new Size(ClientSize.Width, 0)).Height;
             // Taller than the screen (huge text scale on a small display): fit and scroll instead.
             int max = Screen.FromControl(this).WorkingArea.Height - (Height - ClientSize.Height);

@@ -28,6 +28,21 @@ namespace UsbDisplay
 {
     static class Program
     {
+        static readonly string CrashLog = Path.Combine(Config.Dir, "gui-crash.log");
+
+        // Appends the exception to %LOCALAPPDATA%\UsbDisplay\gui-crash.log; never throws.
+        static void LogCrash(string kind, Exception ex)
+        {
+            try
+            {
+                Directory.CreateDirectory(Config.Dir);
+                File.AppendAllText(CrashLog, "# " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "  " + kind +
+                    "  v" + BuildInfo.Version + Environment.NewLine + (ex != null ? ex.ToString() : "(no exception object)") +
+                    Environment.NewLine + Environment.NewLine, new System.Text.UTF8Encoding(false));
+            }
+            catch { }
+        }
+
         [DllImport("user32.dll")]
         static extern bool SetForegroundWindow(IntPtr hwnd);
         [DllImport("user32.dll")]
@@ -52,13 +67,19 @@ namespace UsbDisplay
                 }
                 Application.EnableVisualStyles();
                 Application.SetCompatibleTextRenderingDefault(false);
+                // UI exceptions reach ThreadException (logged, shown, the app keeps running) instead of
+                // closing the window silently.
+                Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
                 AppDomain.CurrentDomain.UnhandledException += (s, e) =>
                 {
+                    LogCrash("UnhandledException", e.ExceptionObject as Exception);
                     try { VddController.DisableIfEnabled(); } catch { }
                 };
                 Application.ThreadException += (s, e) =>
                 {
-                    MessageBox.Show(e.Exception.Message, "USB Display", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    LogCrash("ThreadException", e.Exception);
+                    MessageBox.Show(e.Exception.Message + "\n\nAyrıntılar: " + CrashLog, "USB Display",
+                        MessageBoxButtons.OK, MessageBoxIcon.Error);
                 };
                 Application.Run(new MainForm());
                 GC.KeepAlive(single);
