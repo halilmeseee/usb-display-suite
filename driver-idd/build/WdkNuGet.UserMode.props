@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Import right after Microsoft.Cpp.props. Stands in for the VS WDK component's
+  WindowsUserModeDriver10.0 toolset + platform ImportAfter hook (see WdkNuGet.props).
+-->
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <IsUserModeToolset>true</IsUserModeToolset>
+    <DriverType Condition="'$(DriverType)' == ''">UMDF</DriverType>
+    <_WdkNuGetPlatformDir>$(WDKContentRoot)build\$(WDKBuildFolder)\$(Platform)\</_WdkNuGetPlatformDir>
+    <_WdkNuGetDesignTimeProps>$(WDKContentRoot)DesignTime\CommonConfiguration\Neutral\WDK\$(TargetPlatformVersion)\WDK.props</_WdkNuGetDesignTimeProps>
+  </PropertyGroup>
+
+  <!-- Sets DDKPlatform. -->
+  <Import Project="$(_WdkNuGetPlatformDir)WindowsUserModeDriver\WDK.$(Platform).WindowsUserModeDriver.props"
+          Condition="Exists('$(_WdkNuGetPlatformDir)WindowsUserModeDriver\WDK.$(Platform).WindowsUserModeDriver.props')" />
+  <!-- WDK include/lib path variables (WDK_UM_INC_PATH, UMDF_INC_PATH, ...). With an installed WDK the
+       SDK and WDK share one folder and the SDK props pick this up; with NuGet they are separate. -->
+  <Import Project="$(_WdkNuGetDesignTimeProps)" Condition="Exists('$(_WdkNuGetDesignTimeProps)')" />
+  <!-- Imports WindowsDriver.common/UserMode.Default/UserMode/LateEvaluation props from the package. -->
+  <Import Project="$(_WdkNuGetPlatformDir)ImportAfter\WDK.$(Platform).WindowsUserModeDriver.Platform.props"
+          Condition="Exists('$(_WdkNuGetPlatformDir)ImportAfter\WDK.$(Platform).WindowsUserModeDriver.Platform.props')" />
+
+  <PropertyGroup>
+    <!-- Likewise the x64-host WDK tools (stampinf.exe, ...) normally sit in the SDK's bin folder,
+         which is already on ExecutablePath. In NuGet they are in the WDK package: add that folder. -->
+    <ExecutablePath>$(WDKBinRoot)\x64;$(ExecutablePath)</ExecutablePath>
+  </PropertyGroup>
+</Project>

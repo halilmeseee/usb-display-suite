@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">USB Display</string>
+    <string name="status_waiting">Host bekleniyor (127.0.0.1:27183)…</string>
+    <string name="status_handshaking">Bağlantı kuruluyor…</string>
+    <string name="status_waiting_keyframe">İlk kare (keyframe) bekleniyor…</string>
+    <string name="status_streaming">Akış aktif</string>
+</resources>

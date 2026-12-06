@@ -1,0 +1,64 @@
+# ---- Editors / OS ----
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.swp
+.DS_Store
+Thumbs.db
+
+# ---- Rust (host-windows) ----
+target/
+**/*.rs.bk
+# Third-party binaries fetched by host-windows/scripts/setup-deps.ps1
+host-windows/third_party/
+
+# ---- C++ / MSBuild / WDK (driver-idd) ----
+x64/
+Debug/
+Release/
+obj/
+*.pdb
+*.obj
+*.ilk
+*.idb
+*.ipdb
+*.iobj
+*.tlog
+*.lastbuildstate
+*.log
+*.dll
+*.exe
+*.lib
+*.exp
+*.sys
+*.cat
+# NuGet restore output (SDK/WDK, ~1.5 GB)
+driver-idd/packages/
+# NOTE: driver-idd/build/ holds WdkNuGet *.props/*.targets source files: do not ignore it
+
+# ---- Signing material: never commit ----
+*.cer
+*.pfx
+*.p12
+*.pvk
+*.snk
+*.jks
+*.keystore
+
+# ---- Android / Gradle (client-android) ----
+.gradle/
+client-android/build/
+client-android/app/build/
+client-android/**/build/
+local.properties
+*.apk
+*.aab
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+
+# ---- Release output (scripts/package-release.ps1) ----
+/dist/

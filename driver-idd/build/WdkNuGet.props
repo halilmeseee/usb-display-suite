@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  WdkNuGet.props — build a UMDF/IddCx driver with the WDK + SDK NuGet packages instead of an
+  installed WDK (and without the Visual Studio "Windows Driver Kit" component).
+
+  The NuGet packages carry the WDK headers, libs, tools and MSBuild logic, but not the
+  "WindowsUserModeDriver10.0" platform toolset definition, which the VS WDK component installs into
+  VCTargets. So the project uses the regular MSVC toolset and this file plus WdkNuGet.targets do
+  what that toolset definition would do:
+
+    WdkNuGet.props           before Microsoft.Cpp.Default.props: package paths + WDK defaults
+    WdkNuGet.UserMode.props  right after Microsoft.Cpp.props:    WDK user-mode driver props
+    WdkNuGet.targets         after Microsoft.Cpp.targets:        WDK driver targets (Inf, Inf2Cat, signing)
+
+  Restore the packages first:  nuget restore driver-idd\UsbDisplayIdd.sln
+  Keep WdkNuGetVersion equal to the versions in UsbDisplayIdd\packages.config.
+-->
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <WdkNuGetVersion Condition="'$(WdkNuGetVersion)' == ''">10.0.28000.3231</WdkNuGetVersion>
+    <WdkNuGetPackagesDir Condition="'$(WdkNuGetPackagesDir)' == ''">$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)..\packages'))</WdkNuGetPackagesDir>
+    <_WdkNuGetSdkProps>$(WdkNuGetPackagesDir)Microsoft.Windows.SDK.CPP.$(WdkNuGetVersion)\build\native\Microsoft.Windows.SDK.cpp.props</_WdkNuGetSdkProps>
+    <_WdkNuGetSdkX64Props>$(WdkNuGetPackagesDir)Microsoft.Windows.SDK.CPP.x64.$(WdkNuGetVersion)\build\native\Microsoft.Windows.SDK.cpp.x64.props</_WdkNuGetSdkX64Props>
+    <_WdkNuGetWdkProps>$(WdkNuGetPackagesDir)Microsoft.Windows.WDK.x64.$(WdkNuGetVersion)\build\native\Microsoft.Windows.WDK.x64.props</_WdkNuGetWdkProps>
+  </PropertyGroup>
+
+  <Target Name="WdkNuGetCheckPackages" BeforeTargets="PrepareForBuild"
+          Condition="!Exists('$(_WdkNuGetSdkProps)') or !Exists('$(_WdkNuGetSdkX64Props)') or !Exists('$(_WdkNuGetWdkProps)')">
+    <Error Text="WDK/SDK NuGet packages $(WdkNuGetVersion) not found under '$(WdkNuGetPackagesDir)'. Run: nuget restore driver-idd\UsbDisplayIdd.sln" />
+  </Target>
+
+  <!-- SDK first: it sets WindowsSdkDir; the WDK package only fills it in when empty. -->
+  <Import Project="$(_WdkNuGetSdkProps)" Condition="Exists('$(_WdkNuGetSdkProps)')" />
+  <Import Project="$(_WdkNuGetSdkX64Props)" Condition="Exists('$(_WdkNuGetSdkX64Props)')" />
+  <Import Project="$(_WdkNuGetWdkProps)" Condition="Exists('$(_WdkNuGetWdkProps)')" />
+
+  <PropertyGroup>
+    <!-- What the VS WDK toolset normally provides. -->
+    <WDKContentRoot Condition="!HasTrailingSlash('$(WDKContentRoot)')">$(WDKContentRoot)\</WDKContentRoot>
+    <WDKBuildFolder>$(TargetPlatformVersion)</WDKBuildFolder>
+    <WDKBuildFolder Condition="'$(WDKBuildFolder)' == ''">$([System.Text.RegularExpressions.Regex]::Match('$(WdkNuGetVersion)', '^\d+\.\d+\.\d+')).0</WDKBuildFolder>
+  </PropertyGroup>
+
+  <Import Project="$(WDKContentRoot)build\$(WDKBuildFolder)\WindowsDriver.Default.props"
+          Condition="Exists('$(WDKContentRoot)build\$(WDKBuildFolder)\WindowsDriver.Default.props')" />
+</Project>

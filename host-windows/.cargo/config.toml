@@ -1,0 +1,4 @@
+# FFmpeg (shared, dev) paketi; scripts/setup-deps.ps1 buraya indirir.
+# Ortamda FFMPEG_DIR tanımlıysa o kullanılır (force = false).
+[env]
+FFMPEG_DIR = { value = "third_party/ffmpeg", relative = true }

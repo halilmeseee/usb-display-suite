@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Import after Microsoft.Cpp.targets. Stands in for the VS WDK component's toolset targets:
+  driver build steps (StampInf, Inf2Cat, test signing, ApiValidator, IddCx/UMDF linking).
+-->
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(WDKContentRoot)build\$(WDKBuildFolder)\WindowsDriver.Common.targets"
+          Condition="Exists('$(WDKContentRoot)build\$(WDKBuildFolder)\WindowsDriver.Common.targets')" />
+  <Import Project="$(WDKContentRoot)build\$(WDKBuildFolder)\$(Platform)\ImportAfter\WDK.$(Platform).WindowsDriverCommonToolset.Platform.Targets"
+          Condition="Exists('$(WDKContentRoot)build\$(WDKBuildFolder)\$(Platform)\ImportAfter\WDK.$(Platform).WindowsDriverCommonToolset.Platform.Targets')" />
+
+  <!-- The WDK picks InfVerif/ApiValidator by the MSBuild process architecture, and the NuGet package
+       has no x86 copies of them: 32-bit MSBuild (MSBuild\Current\Bin\MSBuild.exe) fails late with
+       "x86\InfVerif.dll could not be loaded". Fail early with the fix instead. -->
+  <Target Name="WdkNuGetCheckMSBuildArch" BeforeTargets="PrepareForBuild"
+          Condition="'$(PROCESSOR_ARCHITECTURE)' == 'x86' and '$(PROCESSOR_ARCHITEW6432)' != ''">
+    <Error Text="Use 64-bit MSBuild for the WDK NuGet build: $(MSBuildBinPath)\amd64\MSBuild.exe (32-bit MSBuild would pick the x86 InfVerif/ApiValidator, which the package does not ship)." />
+  </Target>
+</Project>

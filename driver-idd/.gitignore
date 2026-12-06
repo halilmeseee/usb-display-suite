@@ -1,0 +1,6 @@
+packages/
+x64/
+UsbDisplayIdd/x64/
+UsbDisplayIdd/obj/
+.vs/
+*.user
